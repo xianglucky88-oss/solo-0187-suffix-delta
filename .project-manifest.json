@@ -119,6 +119,26 @@
       ]
     },
     {
+      "id": "fm_corpus",
+      "path": "suffixdelta/fm_corpus.py",
+      "responsibility": "A sampled FM index with exact token-class queries and document restrictions.",
+      "entries": [
+        "FMIndex",
+        "build_fm"
+      ]
+    },
+    {
+      "id": "fm_intervals",
+      "path": "suffixdelta/fm_intervals.py",
+      "responsibility": "Resolve token classes through unions of half-open suffix-row intervals.",
+      "entries": [
+        "QueryLimit",
+        "merge",
+        "symbols",
+        "match"
+      ]
+    },
+    {
       "id": "index",
       "path": "suffixdelta/index.py",
       "responsibility": "Immutable indexed corpus shared by all substring workflows.",
@@ -228,6 +248,15 @@
       ]
     },
     {
+      "id": "suffix_order",
+      "path": "suffixdelta/suffix_order.py",
+      "responsibility": "Build suffix order by doubling equivalence classes on a sentinel-terminated text.",
+      "entries": [
+        "stable_classes",
+        "suffix_order"
+      ]
+    },
+    {
       "id": "transition_report",
       "path": "suffixdelta/transition_report.py",
       "responsibility": "Summarize corpus construction overhead and literal-token transitions.",
@@ -258,6 +287,15 @@
       "responsibility": "Expose actual token support without leaking internal boundary sentinels.",
       "entries": [
         "frequencies"
+      ]
+    },
+    {
+      "id": "wavelet",
+      "path": "suffixdelta/wavelet.py",
+      "responsibility": "Packed wavelet matrix for rank and access over the Burrows–Wheeler column.",
+      "entries": [
+        "BitRank",
+        "Wavelet"
       ]
     }
   ],
@@ -378,6 +416,26 @@
         "documents",
         "index"
       ]
+    },
+    {
+      "id": "fm",
+      "name": "采样 FM 索引定位类别模式",
+      "entry": "build_fm",
+      "success": "词元类别及单词元通配符的重叠位置精确，按文档限制后的计数一致",
+      "failure": "文档分隔符不能被通配符命中，扩展超预算时明确失败",
+      "steps": [
+        "从带分隔符的语料构造后缀顺序、采样和压缩秩位平面",
+        "逆向传播并合并区间，再用 LF 映射还原原文坐标"
+      ],
+      "verification": "python3 -m suffixdelta.demo fm",
+      "module_ids": [
+        "suffix_order",
+        "wavelet",
+        "fm_intervals",
+        "fm_corpus",
+        "positions",
+        "documents"
+      ]
     }
   ],
   "complexity": {
@@ -385,7 +443,8 @@
       "Corpus model",
       "Index construction",
       "Query results",
-      "Snapshots and cost"
+      "Snapshots and cost",
+      "采样 FM 索引定位类别模式"
     ]
   }
 }

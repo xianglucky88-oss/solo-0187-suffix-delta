@@ -31,6 +31,10 @@
     {
       "workflow_id": "versions",
       "command": "python3 -m suffixdelta.demo versions"
+    },
+    {
+      "workflow_id": "fm",
+      "command": "python3 -m suffixdelta.demo fm"
     }
   ]
 }

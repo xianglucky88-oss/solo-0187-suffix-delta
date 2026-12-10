@@ -1,6 +1,6 @@
 """Show document-safe exact matching and contrast on synthetic token corpora."""
 import sys
-from . import Document, build, count, positions
+from . import Document, build, count, positions, build_fm
 from .absent import first_absent
 from .cohorts import groups
 from .common import longest_common
@@ -17,6 +17,7 @@ from .subsequence import corroborate
 from .transition_report import statistics
 from .verify import direct, valid
 from .vocabulary import frequencies
+from .positions import Position
 
 
 def run(name):
@@ -58,6 +59,12 @@ def run(name):
             print(comparison)
         else:
             raise AssertionError('construction limit was ignored')
+    elif name == 'fm':
+        compressed = build_fm((Document('a', ('x', 'y', 'x')),
+                               Document('b', ('y', 'z', 'y'))), sample_rate=3)
+        assert compressed.positions(({'x', 'z'}, None)) == (Position('a', 0, 2), Position('b', 1, 3))
+        assert compressed.count(({'x', 'z'}, None), documents=['b']) == 1
+        print(compressed.positions((None, 'y')))
     else:
         raise ValueError(name)
 

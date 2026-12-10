@@ -18,6 +18,10 @@ Hits use zero-based half-open token offsets. Longest matching selects the earlie
 
 Version comparison compares positions between two complete indexes. The build limit counts source tokens and separators. Results that enumerate occurrences or output all candidates can cost more than traversal of the pattern itself.
 
+## 采样 FM 索引定位类别模式
+
+`build_fm(documents, sample_rate=16)` builds a second immutable index. `FMIndex.count` and `FMIndex.positions` accept a sequence of literal tokens, finite token classes, and `None` (one ordinary token). Reserved separator and sentinel symbols prevent cross-document hits. Document-specific counts use sorted suffix-row postings and avoid locating each hit. Position queries recover original offsets using sampled suffix coordinates. `max_steps` bounds backward interval-extension operations; postings still use linear space in corpus size.
+
 ## Module map
 
 | Module | Responsibility |
@@ -53,3 +57,7 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/unique.py` | Track zero, exclusive-document or mixed ownership of each suffix class. |
 | `suffixdelta/verify.py` | Reference exact scans and structural invariants for small corpora. |
 | `suffixdelta/vocabulary.py` | Expose actual token support without leaking internal boundary sentinels. |
+| `suffixdelta/suffix_order.py` | Build suffix order by doubling equivalence classes on a sentinel-terminated text. |
+| `suffixdelta/wavelet.py` | Packed wavelet matrix for rank and access over the Burrows–Wheeler column. |
+| `suffixdelta/fm_intervals.py` | Resolve token classes through unions of half-open suffix-row intervals. |
+| `suffixdelta/fm_corpus.py` | A sampled FM index with exact token-class queries and document restrictions. |
