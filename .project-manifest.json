@@ -1,0 +1,391 @@
+{
+  "name": "solo-0187-suffix-delta",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "absent",
+      "path": "suffixdelta/absent.py",
+      "responsibility": "Shortest prefix of a query that falls outside the indexed language.",
+      "entries": [
+        "first_absent"
+      ]
+    },
+    {
+      "id": "automaton",
+      "path": "suffixdelta/automaton.py",
+      "responsibility": "Online suffix automaton with clone redistribution and suffix links.",
+      "entries": [
+        "Automaton"
+      ]
+    },
+    {
+      "id": "builder",
+      "path": "suffixdelta/builder.py",
+      "responsibility": "Construct the corpus index and publish only once every document is indexed.",
+      "entries": [
+        "build"
+      ]
+    },
+    {
+      "id": "cohorts",
+      "path": "suffixdelta/cohorts.py",
+      "responsibility": "Resolve document sets and exposure denominators by corpus provenance.",
+      "entries": [
+        "groups",
+        "exposure"
+      ]
+    },
+    {
+      "id": "common",
+      "path": "suffixdelta/common.py",
+      "responsibility": "Return the longest contiguous match with stable query-side ties.",
+      "entries": [
+        "Common",
+        "longest_common"
+      ]
+    },
+    {
+      "id": "complexity",
+      "path": "suffixdelta/complexity.py",
+      "responsibility": "Count distinct real substrings by equivalent endpoint classes.",
+      "entries": [
+        "histogram"
+      ]
+    },
+    {
+      "id": "contrast",
+      "path": "suffixdelta/contrast.py",
+      "responsibility": "Use possible start positions as a cohort-size-adjusted denominator.",
+      "entries": [
+        "Side",
+        "compare"
+      ]
+    },
+    {
+      "id": "coverage",
+      "path": "suffixdelta/coverage.py",
+      "responsibility": "Union matched positions with overlap and touching endpoints handled once.",
+      "entries": [
+        "cover"
+      ]
+    },
+    {
+      "id": "delta",
+      "path": "suffixdelta/delta.py",
+      "responsibility": "Compare a fixed pattern against two independently frozen corpus versions.",
+      "entries": [
+        "delta"
+      ]
+    },
+    {
+      "id": "discriminator",
+      "path": "suffixdelta/discriminator.py",
+      "responsibility": "Search the shortest source substring absent from every other document.",
+      "entries": [
+        "Discriminator",
+        "shortest_unique"
+      ]
+    },
+    {
+      "id": "document_counts",
+      "path": "suffixdelta/document_counts.py",
+      "responsibility": "Group exact occurrences by source without conflating corpus frequency.",
+      "entries": [
+        "by_document"
+      ]
+    },
+    {
+      "id": "documents",
+      "path": "suffixdelta/documents.py",
+      "responsibility": "Frozen documents with stable keys and strictly nonempty string tokens.",
+      "entries": [
+        "Document"
+      ]
+    },
+    {
+      "id": "euler",
+      "path": "suffixdelta/euler.py",
+      "responsibility": "Lay out suffix-link subtrees as contiguous entry-index intervals.",
+      "entries": [
+        "subtree_ranges"
+      ]
+    },
+    {
+      "id": "extensions",
+      "path": "suffixdelta/extensions.py",
+      "responsibility": "Measure actual one-token left and right contexts at matched positions.",
+      "entries": [
+        "contexts"
+      ]
+    },
+    {
+      "id": "index",
+      "path": "suffixdelta/index.py",
+      "responsibility": "Immutable indexed corpus shared by all substring workflows.",
+      "entries": [
+        "Index"
+      ]
+    },
+    {
+      "id": "ingest",
+      "path": "suffixdelta/ingest.py",
+      "responsibility": "Document separators inhabit a distinct token namespace.",
+      "entries": [
+        "Boundary",
+        "stream"
+      ]
+    },
+    {
+      "id": "lookup",
+      "path": "suffixdelta/lookup.py",
+      "responsibility": "Exact state lookup and corpus counts without materializing positions.",
+      "entries": [
+        "locate",
+        "count"
+      ]
+    },
+    {
+      "id": "matcher",
+      "path": "suffixdelta/matcher.py",
+      "responsibility": "Consume an arbitrary token stream and retain longest suffix match states.",
+      "entries": [
+        "Cursor"
+      ]
+    },
+    {
+      "id": "ngrams",
+      "path": "suffixdelta/ngrams.py",
+      "responsibility": "Enumerate supported fixed-length paths in lexicographic token order.",
+      "entries": [
+        "ngrams"
+      ]
+    },
+    {
+      "id": "nonoverlap",
+      "path": "suffixdelta/nonoverlap.py",
+      "responsibility": "Greedy cardinality-optimal disjoint matches for a single pattern.",
+      "entries": [
+        "nonoverlap"
+      ]
+    },
+    {
+      "id": "occurrences",
+      "path": "suffixdelta/occurrences.py",
+      "responsibility": "Store each physical token endpoint once in suffix-link Euler order.",
+      "entries": [
+        "Occurrences"
+      ]
+    },
+    {
+      "id": "pattern",
+      "path": "suffixdelta/pattern.py",
+      "responsibility": "Public patterns are nonempty sequences of corpus tokens.",
+      "entries": [
+        "pattern"
+      ]
+    },
+    {
+      "id": "positions",
+      "path": "suffixdelta/positions.py",
+      "responsibility": "Convert physical endpoints to half-open source coordinates.",
+      "entries": [
+        "Position",
+        "positions"
+      ]
+    },
+    {
+      "id": "repeats",
+      "path": "suffixdelta/repeats.py",
+      "responsibility": "List one longest separator-free representative per repeated endpoint class.",
+      "entries": [
+        "Repeat",
+        "repeats"
+      ]
+    },
+    {
+      "id": "representatives",
+      "path": "suffixdelta/representatives.py",
+      "responsibility": "Find clean representatives for states without scanning the full end-position sets.",
+      "entries": [
+        "representatives"
+      ]
+    },
+    {
+      "id": "state",
+      "path": "suffixdelta/state.py",
+      "responsibility": "Mutable construction state and immutable published transitions.",
+      "entries": [
+        "WorkingState",
+        "State"
+      ]
+    },
+    {
+      "id": "subsequence",
+      "path": "suffixdelta/subsequence.py",
+      "responsibility": "Separate contiguous search from ordered, noncontiguous corroboration.",
+      "entries": [
+        "corroborate"
+      ]
+    },
+    {
+      "id": "transition_report",
+      "path": "suffixdelta/transition_report.py",
+      "responsibility": "Summarize corpus construction overhead and literal-token transitions.",
+      "entries": [
+        "statistics"
+      ]
+    },
+    {
+      "id": "unique",
+      "path": "suffixdelta/unique.py",
+      "responsibility": "Track zero, exclusive-document or mixed ownership of each suffix class.",
+      "entries": [
+        "exclusivity"
+      ]
+    },
+    {
+      "id": "verify",
+      "path": "suffixdelta/verify.py",
+      "responsibility": "Reference exact scans and structural invariants for small corpora.",
+      "entries": [
+        "direct",
+        "valid"
+      ]
+    },
+    {
+      "id": "vocabulary",
+      "path": "suffixdelta/vocabulary.py",
+      "responsibility": "Expose actual token support without leaking internal boundary sentinels.",
+      "entries": [
+        "frequencies"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "positions",
+      "name": "建立多文档后缀自动机",
+      "entry": "positions",
+      "success": "重叠命中及半开位置与逐词元扫描相符",
+      "failure": "跨文档的连接词元不得被算作命中",
+      "verification": "python3 -m suffixdelta.demo positions",
+      "steps": [
+        "建立多文档后缀自动机",
+        "用后缀链接树查找终点"
+      ],
+      "module_ids": [
+        "builder",
+        "ingest",
+        "automaton",
+        "state",
+        "occurrences",
+        "index",
+        "lookup",
+        "positions",
+        "document_counts"
+      ]
+    },
+    {
+      "id": "match",
+      "name": "流式读入查询",
+      "entry": "longest_common",
+      "success": "最长连续片段、非连续匹配、非重叠选择分别可复算",
+      "failure": "等长最长片段使用更早查询位置",
+      "verification": "python3 -m suffixdelta.demo match",
+      "steps": [
+        "流式读入查询",
+        "跟踪后缀回退与可核对位置"
+      ],
+      "module_ids": [
+        "common",
+        "matcher",
+        "subsequence",
+        "nonoverlap",
+        "pattern"
+      ]
+    },
+    {
+      "id": "discriminator",
+      "name": "为每个终点等价类找到最短代表",
+      "entry": "shortest_unique",
+      "success": "最短独有片段的原位可验证",
+      "failure": "没有独有串时保持空结果",
+      "verification": "python3 -m suffixdelta.demo discriminator",
+      "steps": [
+        "为每个终点等价类找到最短代表",
+        "按来源排除共享状态"
+      ],
+      "module_ids": [
+        "discriminator",
+        "representatives",
+        "unique",
+        "repeats",
+        "absent"
+      ]
+    },
+    {
+      "id": "cohorts",
+      "name": "按来源分组查询覆盖",
+      "entry": "contrast",
+      "success": "文档侧计数和覆盖区间与预期一致",
+      "failure": "查询位置与语料分组使用同一批文档键",
+      "verification": "python3 -m suffixdelta.demo cohorts",
+      "steps": [
+        "按来源分组查询覆盖",
+        "核对重叠区间及侧间差异"
+      ],
+      "module_ids": [
+        "cohorts",
+        "contrast",
+        "coverage",
+        "document_counts"
+      ]
+    },
+    {
+      "id": "structure",
+      "name": "按长度归集终点等价类",
+      "entry": "verify",
+      "success": "长度分布与词表及二元片段的计数相符",
+      "failure": "端点必须来自真实文档",
+      "verification": "python3 -m suffixdelta.demo structure",
+      "steps": [
+        "按长度归集终点等价类",
+        "对照显式词表和二元片段"
+      ],
+      "module_ids": [
+        "verify",
+        "complexity",
+        "euler",
+        "transition_report",
+        "extensions"
+      ]
+    },
+    {
+      "id": "versions",
+      "name": "用两份独立语料快照计算词元片段的差",
+      "entry": "delta",
+      "success": "新增及消失的位置随版本调整",
+      "failure": "文档键相同且内容变化时位置按各版本核算",
+      "verification": "python3 -m suffixdelta.demo versions",
+      "steps": [
+        "用两份独立语料快照计算词元片段的差",
+        "核对公共片段"
+      ],
+      "module_ids": [
+        "delta",
+        "vocabulary",
+        "ngrams",
+        "documents",
+        "index"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "Corpus model",
+      "Index construction",
+      "Query results",
+      "Snapshots and cost"
+    ]
+  }
+}

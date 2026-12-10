@@ -1,0 +1,36 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "runtime": "Python 3.11.2",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q suffixdelta",
+  "workflow_checks": [
+    {
+      "workflow_id": "positions",
+      "command": "python3 -m suffixdelta.demo positions"
+    },
+    {
+      "workflow_id": "match",
+      "command": "python3 -m suffixdelta.demo match"
+    },
+    {
+      "workflow_id": "discriminator",
+      "command": "python3 -m suffixdelta.demo discriminator"
+    },
+    {
+      "workflow_id": "cohorts",
+      "command": "python3 -m suffixdelta.demo cohorts"
+    },
+    {
+      "workflow_id": "structure",
+      "command": "python3 -m suffixdelta.demo structure"
+    },
+    {
+      "workflow_id": "versions",
+      "command": "python3 -m suffixdelta.demo versions"
+    }
+  ]
+}
