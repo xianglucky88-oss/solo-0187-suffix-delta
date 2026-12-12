@@ -22,6 +22,10 @@ Version comparison compares positions between two complete indexes. The build li
 
 `build_fm(documents, sample_rate=16)` builds a second immutable index. `FMIndex.count` and `FMIndex.positions` accept a sequence of literal tokens, finite token classes, and `None` (one ordinary token). Reserved separator and sentinel symbols prevent cross-document hits. Document-specific counts use sorted suffix-row postings and avoid locating each hit. Position queries recover original offsets using sampled suffix coordinates. `max_steps` bounds backward interval-extension operations; postings still use linear space in corpus size.
 
+## 分站切窗去重与批次结算
+
+训练与评测原文都归属站点，完整原文和被扣除的训练词元不离站，只有窗口回报跨站传输。窗口带原文档偏移，`guarantees_coverage` 校验窗长不小于最短共有片段长度且相邻窗重叠至少 `min_length - 1`，从而任何达到该长度的共有片段都完整落在某一窗内，跨切口不会漏检。`Reconciler` 以 `(文档, 原位)` 为键核对窗口：重复回报只计一次，同位内容或文档总长冲突抛出 `ReportConflict`，缺窗时拒绝交付（`IncompleteBatch`）。评测侧窗口各自成为独立索引文档，匹配不会桥接两个窗口或两份原文。训练窗口用流式最长后缀匹配逐窗扫描，命中还原为原位后仅在严格重叠时合并，覆盖按原文位置统计；评测集保持原样。站点在本地按覆盖区间扣除词元，删除空档两侧的保留片段各自独立，下一词元样本只取片段内上下文并保留 `(文档, 目标原位)` 身份。各站对同一固定模型（`ReferenceModel`）生成回报：重复回报只计一次，冲突回报拒绝结算，回报未齐批次待收；空批可以结束且损失留空，非空批按实际消费样本及其权重结算加权损失。切窗方式或站点划分变化时，覆盖、实际训练样本与结算结果必须与 `full_document_coverage` 表达的完整原文参考批次一致。
+
 ## Module map
 
 | Module | Responsibility |
@@ -61,3 +65,10 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/wavelet.py` | Packed wavelet matrix for rank and access over the Burrows–Wheeler column. |
 | `suffixdelta/fm_intervals.py` | Resolve token classes through unions of half-open suffix-row intervals. |
 | `suffixdelta/fm_corpus.py` | A sampled FM index with exact token-class queries and document restrictions. |
+| `suffixdelta/windowing.py` | Partition documents into overlapping token windows with original offsets. |
+| `suffixdelta/dispatch.py` | Position-keyed value objects and conflict types shared by station dispatch. |
+| `suffixdelta/stations.py` | Keep full originals on station; reconcile window reports by original position. |
+| `suffixdelta/crossmatch.py` | Streaming longest-match coverage of windows against the evaluation index. |
+| `suffixdelta/retained.py` | Deduct covered tokens and build in-place next-token samples from retained fragments. |
+| `suffixdelta/settlement.py` | Fixed-model weighted batch loss with once-only, conflict-free station reports. |
+| `suffixdelta/pipeline.py` | Windowed decontamination orchestration and the full-document reference batch. |

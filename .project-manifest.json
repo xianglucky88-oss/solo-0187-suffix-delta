@@ -297,6 +297,78 @@
         "BitRank",
         "Wavelet"
       ]
+    },
+    {
+      "id": "windowing",
+      "path": "suffixdelta/windowing.py",
+      "responsibility": "Partition documents into overlapping token windows with original offsets.",
+      "entries": [
+        "Window",
+        "window_document",
+        "window_documents",
+        "guarantees_coverage"
+      ]
+    },
+    {
+      "id": "dispatch",
+      "path": "suffixdelta/dispatch.py",
+      "responsibility": "Position-keyed value objects and conflict types for station dispatch.",
+      "entries": [
+        "WindowReport",
+        "Coverage",
+        "Sample",
+        "StationReport",
+        "DispatchError",
+        "ReportConflict",
+        "IncompleteBatch"
+      ]
+    },
+    {
+      "id": "stations",
+      "path": "suffixdelta/stations.py",
+      "responsibility": "Keep full originals on station, reconcile window reports by position.",
+      "entries": [
+        "Station",
+        "Reconciler"
+      ]
+    },
+    {
+      "id": "crossmatch",
+      "path": "suffixdelta/crossmatch.py",
+      "responsibility": "Streaming longest-match coverage of windows against the eval index.",
+      "entries": [
+        "window_coverage",
+        "cross_window_coverage"
+      ]
+    },
+    {
+      "id": "retained",
+      "path": "suffixdelta/retained.py",
+      "responsibility": "Deduct covered tokens and build next-token samples from retained fragments.",
+      "entries": [
+        "retained_fragments",
+        "make_samples"
+      ]
+    },
+    {
+      "id": "settlement",
+      "path": "suffixdelta/settlement.py",
+      "responsibility": "Fixed-model per-batch weighted loss with once-only conflict-free reports.",
+      "entries": [
+        "ReferenceModel",
+        "Batch",
+        "station_report"
+      ]
+    },
+    {
+      "id": "pipeline",
+      "path": "suffixdelta/pipeline.py",
+      "responsibility": "Windowed decontamination orchestration and full-document reference.",
+      "entries": [
+        "windowed_coverage",
+        "full_document_coverage",
+        "retained_samples"
+      ]
     }
   ],
   "workflows": [
@@ -435,6 +507,32 @@
         "fm_corpus",
         "positions",
         "documents"
+      ]
+    },
+    {
+      "id": "decontam",
+      "name": "分站切窗的共有片段扣除与批次结算",
+      "entry": "windowed_coverage",
+      "success": "切窗与分站变化时，保留样本及结算损失与完整原文参考批次一致",
+      "failure": "缺窗等待、同位内容或长度冲突、重复回报冲突均被拒绝",
+      "verification": "python3 -m suffixdelta.demo decontam",
+      "steps": [
+        "按原文档偏移切重叠窗并保证最短共有片段不跨切口漏检",
+        "按原位核对窗口回报，去重冲突并等待缺窗",
+        "用评测窗口索引流式匹配训练窗口并按原位合并覆盖",
+        "在站内扣除覆盖词元并从保留片段生成原位下一词元样本",
+        "固定模型按实际消费样本与权重结算整批损失"
+      ],
+      "module_ids": [
+        "windowing",
+        "dispatch",
+        "stations",
+        "crossmatch",
+        "retained",
+        "settlement",
+        "pipeline",
+        "matcher",
+        "builder"
       ]
     }
   ],
