@@ -33,5 +33,6 @@ print(positions(index, ('x', 'x')))
 | `python3 -m suffixdelta.demo structure` | 长度分布与词表及二元片段的计数相符 |
 | `python3 -m suffixdelta.demo versions` | 新增及消失的位置随版本调整 |
 | `python3 -m suffixdelta.demo fm` | 词元类别及单词元通配符的重叠位置精确，按文档限制后的计数一致 |
+| `python3 -m suffixdelta.demo mask` | 训练遮盖计划按有理分位选择、逐位置边际贡献为一、跨分片精确一致，并拒绝旧版本槽 |
 
 See [PROJECT_SPEC.md](PROJECT_SPEC.md) for input contracts and limits.

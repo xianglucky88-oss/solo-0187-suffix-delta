@@ -292,24 +292,61 @@
     {
       "id": "wavelet",
       "path": "suffixdelta/wavelet.py",
-      "responsibility": "Packed wavelet matrix for rank and access over the Burrows–Wheeler column.",
+      "responsibility": "Packed wavelet matrix for rank and access over the Burrows\u2013Wheeler column.",
       "entries": [
         "BitRank",
         "Wavelet"
+      ]
+    },
+    {
+      "id": "masking",
+      "path": "suffixdelta/masking.py",
+      "responsibility": "Plan training-slot masks from boundary-aligned index hits with exact rational weights.",
+      "entries": [
+        "MaskCorpus",
+        "IndexDocument",
+        "TrainingDocument",
+        "Phrase",
+        "PhraseGroup",
+        "Hit",
+        "Plan",
+        "PlanSet",
+        "plan_set",
+        "collect_hits",
+        "shard",
+        "merge_shards",
+        "Span",
+        "Mask",
+        "MarginalPosition",
+        "StationDelivery",
+        "AppliedSlot",
+        "MaskingInfeasible",
+        "PlanSpaceLimit"
+      ]
+    },
+    {
+      "id": "reconcile",
+      "path": "suffixdelta/reconcile.py",
+      "responsibility": "Reconcile a delivered plan against the loader receipt, reporting each defect class separately.",
+      "entries": [
+        "LoaderReceipt",
+        "Audit",
+        "audit",
+        "expected_slots"
       ]
     }
   ],
   "workflows": [
     {
       "id": "positions",
-      "name": "建立多文档后缀自动机",
+      "name": "\u5efa\u7acb\u591a\u6587\u6863\u540e\u7f00\u81ea\u52a8\u673a",
       "entry": "positions",
-      "success": "重叠命中及半开位置与逐词元扫描相符",
-      "failure": "跨文档的连接词元不得被算作命中",
+      "success": "\u91cd\u53e0\u547d\u4e2d\u53ca\u534a\u5f00\u4f4d\u7f6e\u4e0e\u9010\u8bcd\u5143\u626b\u63cf\u76f8\u7b26",
+      "failure": "\u8de8\u6587\u6863\u7684\u8fde\u63a5\u8bcd\u5143\u4e0d\u5f97\u88ab\u7b97\u4f5c\u547d\u4e2d",
       "verification": "python3 -m suffixdelta.demo positions",
       "steps": [
-        "建立多文档后缀自动机",
-        "用后缀链接树查找终点"
+        "\u5efa\u7acb\u591a\u6587\u6863\u540e\u7f00\u81ea\u52a8\u673a",
+        "\u7528\u540e\u7f00\u94fe\u63a5\u6811\u67e5\u627e\u7ec8\u70b9"
       ],
       "module_ids": [
         "builder",
@@ -325,14 +362,14 @@
     },
     {
       "id": "match",
-      "name": "流式读入查询",
+      "name": "\u6d41\u5f0f\u8bfb\u5165\u67e5\u8be2",
       "entry": "longest_common",
-      "success": "最长连续片段、非连续匹配、非重叠选择分别可复算",
-      "failure": "等长最长片段使用更早查询位置",
+      "success": "\u6700\u957f\u8fde\u7eed\u7247\u6bb5\u3001\u975e\u8fde\u7eed\u5339\u914d\u3001\u975e\u91cd\u53e0\u9009\u62e9\u5206\u522b\u53ef\u590d\u7b97",
+      "failure": "\u7b49\u957f\u6700\u957f\u7247\u6bb5\u4f7f\u7528\u66f4\u65e9\u67e5\u8be2\u4f4d\u7f6e",
       "verification": "python3 -m suffixdelta.demo match",
       "steps": [
-        "流式读入查询",
-        "跟踪后缀回退与可核对位置"
+        "\u6d41\u5f0f\u8bfb\u5165\u67e5\u8be2",
+        "\u8ddf\u8e2a\u540e\u7f00\u56de\u9000\u4e0e\u53ef\u6838\u5bf9\u4f4d\u7f6e"
       ],
       "module_ids": [
         "common",
@@ -344,14 +381,14 @@
     },
     {
       "id": "discriminator",
-      "name": "为每个终点等价类找到最短代表",
+      "name": "\u4e3a\u6bcf\u4e2a\u7ec8\u70b9\u7b49\u4ef7\u7c7b\u627e\u5230\u6700\u77ed\u4ee3\u8868",
       "entry": "shortest_unique",
-      "success": "最短独有片段的原位可验证",
-      "failure": "没有独有串时保持空结果",
+      "success": "\u6700\u77ed\u72ec\u6709\u7247\u6bb5\u7684\u539f\u4f4d\u53ef\u9a8c\u8bc1",
+      "failure": "\u6ca1\u6709\u72ec\u6709\u4e32\u65f6\u4fdd\u6301\u7a7a\u7ed3\u679c",
       "verification": "python3 -m suffixdelta.demo discriminator",
       "steps": [
-        "为每个终点等价类找到最短代表",
-        "按来源排除共享状态"
+        "\u4e3a\u6bcf\u4e2a\u7ec8\u70b9\u7b49\u4ef7\u7c7b\u627e\u5230\u6700\u77ed\u4ee3\u8868",
+        "\u6309\u6765\u6e90\u6392\u9664\u5171\u4eab\u72b6\u6001"
       ],
       "module_ids": [
         "discriminator",
@@ -363,14 +400,14 @@
     },
     {
       "id": "cohorts",
-      "name": "按来源分组查询覆盖",
+      "name": "\u6309\u6765\u6e90\u5206\u7ec4\u67e5\u8be2\u8986\u76d6",
       "entry": "contrast",
-      "success": "文档侧计数和覆盖区间与预期一致",
-      "failure": "查询位置与语料分组使用同一批文档键",
+      "success": "\u6587\u6863\u4fa7\u8ba1\u6570\u548c\u8986\u76d6\u533a\u95f4\u4e0e\u9884\u671f\u4e00\u81f4",
+      "failure": "\u67e5\u8be2\u4f4d\u7f6e\u4e0e\u8bed\u6599\u5206\u7ec4\u4f7f\u7528\u540c\u4e00\u6279\u6587\u6863\u952e",
       "verification": "python3 -m suffixdelta.demo cohorts",
       "steps": [
-        "按来源分组查询覆盖",
-        "核对重叠区间及侧间差异"
+        "\u6309\u6765\u6e90\u5206\u7ec4\u67e5\u8be2\u8986\u76d6",
+        "\u6838\u5bf9\u91cd\u53e0\u533a\u95f4\u53ca\u4fa7\u95f4\u5dee\u5f02"
       ],
       "module_ids": [
         "cohorts",
@@ -381,14 +418,14 @@
     },
     {
       "id": "structure",
-      "name": "按长度归集终点等价类",
+      "name": "\u6309\u957f\u5ea6\u5f52\u96c6\u7ec8\u70b9\u7b49\u4ef7\u7c7b",
       "entry": "verify",
-      "success": "长度分布与词表及二元片段的计数相符",
-      "failure": "端点必须来自真实文档",
+      "success": "\u957f\u5ea6\u5206\u5e03\u4e0e\u8bcd\u8868\u53ca\u4e8c\u5143\u7247\u6bb5\u7684\u8ba1\u6570\u76f8\u7b26",
+      "failure": "\u7aef\u70b9\u5fc5\u987b\u6765\u81ea\u771f\u5b9e\u6587\u6863",
       "verification": "python3 -m suffixdelta.demo structure",
       "steps": [
-        "按长度归集终点等价类",
-        "对照显式词表和二元片段"
+        "\u6309\u957f\u5ea6\u5f52\u96c6\u7ec8\u70b9\u7b49\u4ef7\u7c7b",
+        "\u5bf9\u7167\u663e\u5f0f\u8bcd\u8868\u548c\u4e8c\u5143\u7247\u6bb5"
       ],
       "module_ids": [
         "verify",
@@ -400,14 +437,14 @@
     },
     {
       "id": "versions",
-      "name": "用两份独立语料快照计算词元片段的差",
+      "name": "\u7528\u4e24\u4efd\u72ec\u7acb\u8bed\u6599\u5feb\u7167\u8ba1\u7b97\u8bcd\u5143\u7247\u6bb5\u7684\u5dee",
       "entry": "delta",
-      "success": "新增及消失的位置随版本调整",
-      "failure": "文档键相同且内容变化时位置按各版本核算",
+      "success": "\u65b0\u589e\u53ca\u6d88\u5931\u7684\u4f4d\u7f6e\u968f\u7248\u672c\u8c03\u6574",
+      "failure": "\u6587\u6863\u952e\u76f8\u540c\u4e14\u5185\u5bb9\u53d8\u5316\u65f6\u4f4d\u7f6e\u6309\u5404\u7248\u672c\u6838\u7b97",
       "verification": "python3 -m suffixdelta.demo versions",
       "steps": [
-        "用两份独立语料快照计算词元片段的差",
-        "核对公共片段"
+        "\u7528\u4e24\u4efd\u72ec\u7acb\u8bed\u6599\u5feb\u7167\u8ba1\u7b97\u8bcd\u5143\u7247\u6bb5\u7684\u5dee",
+        "\u6838\u5bf9\u516c\u5171\u7247\u6bb5"
       ],
       "module_ids": [
         "delta",
@@ -419,13 +456,13 @@
     },
     {
       "id": "fm",
-      "name": "采样 FM 索引定位类别模式",
+      "name": "\u91c7\u6837 FM \u7d22\u5f15\u5b9a\u4f4d\u7c7b\u522b\u6a21\u5f0f",
       "entry": "build_fm",
-      "success": "词元类别及单词元通配符的重叠位置精确，按文档限制后的计数一致",
-      "failure": "文档分隔符不能被通配符命中，扩展超预算时明确失败",
+      "success": "\u8bcd\u5143\u7c7b\u522b\u53ca\u5355\u8bcd\u5143\u901a\u914d\u7b26\u7684\u91cd\u53e0\u4f4d\u7f6e\u7cbe\u786e\uff0c\u6309\u6587\u6863\u9650\u5236\u540e\u7684\u8ba1\u6570\u4e00\u81f4",
+      "failure": "\u6587\u6863\u5206\u9694\u7b26\u4e0d\u80fd\u88ab\u901a\u914d\u7b26\u547d\u4e2d\uff0c\u6269\u5c55\u8d85\u9884\u7b97\u65f6\u660e\u786e\u5931\u8d25",
       "steps": [
-        "从带分隔符的语料构造后缀顺序、采样和压缩秩位平面",
-        "逆向传播并合并区间，再用 LF 映射还原原文坐标"
+        "\u4ece\u5e26\u5206\u9694\u7b26\u7684\u8bed\u6599\u6784\u9020\u540e\u7f00\u987a\u5e8f\u3001\u91c7\u6837\u548c\u538b\u7f29\u79e9\u4f4d\u5e73\u9762",
+        "\u9006\u5411\u4f20\u64ad\u5e76\u5408\u5e76\u533a\u95f4\uff0c\u518d\u7528 LF \u6620\u5c04\u8fd8\u539f\u539f\u6587\u5750\u6807"
       ],
       "verification": "python3 -m suffixdelta.demo fm",
       "module_ids": [
@@ -436,6 +473,28 @@
         "positions",
         "documents"
       ]
+    },
+    {
+      "id": "mask",
+      "name": "\u6309\u8bcd\u5143\u8fb9\u754c\u4ea4\u4ed8\u8bad\u7ec3\u906e\u76d6\u8ba1\u5212",
+      "entry": "plan_set",
+      "success": "\u5408\u6cd5\u8ba1\u5212\u6309\u6709\u7406\u5206\u4f4d\u9009\u62e9\uff0c\u9010\u4f4d\u7f6e\u8fb9\u9645\u8d21\u732e\u4e3a\u4e00\uff0c\u8de8\u5206\u7247\u4e0e\u96c6\u4e2d\u7ed3\u679c\u9010\u4f4d\u7f6e\u7cbe\u786e\u76f8\u540c",
+      "failure": "\u8fb9\u754c\u672a\u5bf9\u9f50\u3001\u547d\u4e2d\u91cd\u53e0\u3001\u914d\u989d\u4e0d\u53ef\u884c\u6216\u7248\u672c\u4e0d\u7b26\u65f6\u660e\u786e\u62a5\u544a\u5e76\u62d2\u7edd\u63a5\u6536",
+      "verification": "python3 -m suffixdelta.demo mask",
+      "steps": [
+        "\u6536\u96c6\u4e24\u7aef\u5bf9\u9f50\u7684\u8bad\u7ec3\u69fd\u547d\u4e2d",
+        "\u6309\u77ed\u8bed\u7ec4\u914d\u989d\u679a\u4e3e\u5408\u6cd5\u8ba1\u5212\u5e76\u6309\u5206\u4f4d\u9009\u62e9",
+        "\u6309\u539f\u4f4d\u7f6e\u4ea4\u4ed8\u63a9\u7801\u4e0e\u8d21\u732e\u6743\u91cd",
+        "\u6309\u52a0\u8f7d\u7aef\u5b9e\u6536\u8bb0\u5f55\u6838\u5bf9\u5e76\u5206\u7c7b\u7f3a\u9677"
+      ],
+      "module_ids": [
+        "masking",
+        "reconcile",
+        "positions",
+        "ingest",
+        "builder",
+        "documents"
+      ]
     }
   ],
   "complexity": {
@@ -444,7 +503,7 @@
       "Index construction",
       "Query results",
       "Snapshots and cost",
-      "采样 FM 索引定位类别模式"
+      "\u91c7\u6837 FM \u7d22\u5f15\u5b9a\u4f4d\u7c7b\u522b\u6a21\u5f0f"
     ]
   }
 }

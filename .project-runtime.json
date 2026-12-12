@@ -35,6 +35,10 @@
     {
       "workflow_id": "fm",
       "command": "python3 -m suffixdelta.demo fm"
+    },
+    {
+      "workflow_id": "mask",
+      "command": "python3 -m suffixdelta.demo mask"
     }
   ]
 }

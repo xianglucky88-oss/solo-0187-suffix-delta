@@ -22,6 +22,14 @@ Version comparison compares positions between two complete indexes. The build li
 
 `build_fm(documents, sample_rate=16)` builds a second immutable index. `FMIndex.count` and `FMIndex.positions` accept a sequence of literal tokens, finite token classes, and `None` (one ordinary token). Reserved separator and sentinel symbols prevent cross-document hits. Document-specific counts use sorted suffix-row postings and avoid locating each hit. Position queries recover original offsets using sampled suffix coordinates. `max_steps` bounds backward interval-extension operations; postings still use linear space in corpus size.
 
+## 训练遮盖计划
+
+索引词元与训练词元是同一原文的两套分词，各自带版本与原文范围。只有覆盖一段完整训练词元、且原文两端都与训练词元边界对齐的索引命中可选。同篇所选命中不得重叠（半开区间相接允许），各短语组须满足整批配额，否则抛 `MaskingInfeasible` 并列出原因。
+
+合法计划的相对质量为所选命中正有理权重的乘积。计划按文档键、原文起止、短语键排序；`PlanSet.choose(quantile)` 取 `[0, 1)` 有理分位，恰落累计质量分界时归后一段。每次可行性只在跨站合并后的命中集合上枚举，因此换分片或上报顺序得到的计划、选择与边际概率逐位置精确相同。
+
+`marginals()` 给出每个可遮盖训练位置的精确遮盖概率，贡献权重为概率的倒数，故该位置期望贡献为一。`delivery(plan, documents=...)` 按原位置交付已选掩码。`reconcile.audit(plan, receipt, mask_set)` 将加载端实收槽记录与计划比对，分别报告 `missing`、`version`、`bounds`、`weight`、`duplicate`、`unexpected`；同下标旧版本槽即使槽数正确也会以 `version` 缺陷拒绝该次接收，而计划仍可供正确版本使用。
+
 ## Module map
 
 | Module | Responsibility |
@@ -60,4 +68,6 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/suffix_order.py` | Build suffix order by doubling equivalence classes on a sentinel-terminated text. |
 | `suffixdelta/wavelet.py` | Packed wavelet matrix for rank and access over the Burrows–Wheeler column. |
 | `suffixdelta/fm_intervals.py` | Resolve token classes through unions of half-open suffix-row intervals. |
+| `suffixdelta/masking.py` | Plan training-slot masks from boundary-aligned hits with exact rational marginals. |
+| `suffixdelta/reconcile.py` | Reconcile loader receipts against a delivered plan, reporting each defect class. |
 | `suffixdelta/fm_corpus.py` | A sampled FM index with exact token-class queries and document restrictions. |
