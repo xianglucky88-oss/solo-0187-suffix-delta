@@ -22,6 +22,22 @@ assert count(index, ('x', 'x')) == 2
 print(positions(index, ('x', 'x')))
 ```
 
+## Mask plans for retokenized training data
+
+```python
+from fractions import Fraction
+from suffixdelta import Document, build, positions
+from suffixdelta.selection import Hit, PhraseGroup, plan
+from suffixdelta.training import TrainingCorpus, TrainingDocument
+from suffixdelta.receipts import expected, reconcile
+
+index = build((Document('run-a', ('a', 'b', 'a')),))
+training = TrainingCorpus.build((TrainingDocument('run-a', 2, ('ab', 'a'), ((0, 2), (2, 3))),))
+hits = [Hit(hit, Fraction(1, 2)) for hit in positions(index, ('a', 'b'))]
+mask = plan([(PhraseGroup('ab', 1), hits)], training, seed=7)
+assert reconcile(mask, expected(mask)).satisfied
+```
+
 ## Workflows
 
 | Command | Check |
@@ -33,5 +49,6 @@ print(positions(index, ('x', 'x')))
 | `python3 -m suffixdelta.demo structure` | 长度分布与词表及二元片段的计数相符 |
 | `python3 -m suffixdelta.demo versions` | 新增及消失的位置随版本调整 |
 | `python3 -m suffixdelta.demo fm` | 词元类别及单词元通配符的重叠位置精确，按文档限制后的计数一致 |
+| `python3 -m suffixdelta.demo masks` | 遮盖计划仅含训练边界对齐的命中，配额与权重符合整批约束，旧版本回执被拒后正确版本仍生效 |
 
 See [PROJECT_SPEC.md](PROJECT_SPEC.md) for input contracts and limits.

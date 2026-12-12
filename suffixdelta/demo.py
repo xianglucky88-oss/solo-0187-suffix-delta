@@ -18,6 +18,11 @@ from .transition_report import statistics
 from .verify import direct, valid
 from .vocabulary import frequencies
 from .positions import Position
+from fractions import Fraction
+
+from .receipts import Applied, reconcile
+from .selection import Hit, PhraseGroup, plan
+from .training import TrainingCorpus, TrainingDocument
 
 
 def run(name):
@@ -65,8 +70,44 @@ def run(name):
         assert compressed.positions(({'x', 'z'}, None)) == (Position('a', 0, 2), Position('b', 1, 3))
         assert compressed.count(({'x', 'z'}, None), documents=['b']) == 1
         print(compressed.positions((None, 'y')))
+    elif name == 'masks':
+        run_masks(index)
     else:
         raise ValueError(name)
+
+
+def run_masks(index):
+    training = TrainingCorpus.build((
+        TrainingDocument('alto', 2, ('aa', 'ba', 'ba'), ((0, 2), (2, 4), (4, 6))),
+        TrainingDocument('bass', 2, ('ba', 'ba', 'ca'), ((0, 2), (2, 4), (4, 6))),
+        TrainingDocument('coda', 2, ('ab', 'a'), ((0, 2), (2, 3))),
+    ))
+    reported = positions(index, 'ba')
+    assert reported[-1] == Position('coda', 1, 3)
+    assert training.align('coda', 1, 3) is None and training.align('coda', 0, 2) == (0, 1)
+    hits = tuple(Hit(hit, Fraction(1, 2)) for hit in reported)
+    first = plan([(PhraseGroup('ba', 3), hits)], training, seed=11)
+    assert first.groups == (('ba', 3, 3),)
+    masks = tuple((slot.document, slot.start, slot.stop) for slot in first.masked())
+    assert len(masks) == 3
+    used = set()
+    for document, start, stop in masks:
+        assert not any((document, slot) in used for slot in range(start, stop))
+        used.update((document, slot) for slot in range(start, stop))
+    assert all(slot.weight == 1 / slot.probability for slot in first.slots if slot.probability)
+    assert all(slot.weight is None for slot in first.slots if not slot.probability)
+    again = plan([(PhraseGroup('ba', 3), tuple(reversed(hits)))], training, seed=11)
+    assert [slot.masked for slot in first.slots] == [slot.masked for slot in again.slots]
+    stale = [Applied('alto', 1, slot.slot, slot.start, slot.stop, slot.weight)
+             for slot in first.masked() if slot.document == 'alto']
+    receipt = reconcile(first, stale)
+    assert tuple(rejection.reason for rejection in receipt.rejected) == tuple(
+        'version' for _ in stale) and not receipt.accepted
+    delivery = reconcile(first, [*stale, *(Applied(slot.document, slot.version, slot.slot,
+                                                   slot.start, slot.stop, slot.weight)
+                                              for slot in first.masked())])
+    assert not delivery.missing and delivery.rejected and len(delivery.accepted) == 3
+    print(masks, receipt.missing)
 
 
 if __name__ == '__main__':

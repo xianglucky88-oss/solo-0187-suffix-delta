@@ -22,6 +22,16 @@ Version comparison compares positions between two complete indexes. The build li
 
 `build_fm(documents, sample_rate=16)` builds a second immutable index. `FMIndex.count` and `FMIndex.positions` accept a sequence of literal tokens, finite token classes, and `None` (one ordinary token). Reserved separator and sentinel symbols prevent cross-document hits. Document-specific counts use sorted suffix-row postings and avoid locating each hit. Position queries recover original offsets using sampled suffix coordinates. `max_steps` bounds backward interval-extension operations; postings still use linear space in corpus size.
 
+## 训练遮盖计划
+
+短语索引返回索引词元上的命中位置。重做词元化后，同一命中可能落在训练词元内部，同一训练下标也可能指向旧版本。`plan(requests, training, seed=...)` 把按原文范围上报的命中换算成训练版本可应用的遮盖计划。`TrainingDocument` 记录训练版本及每个训练词元的原文范围，训练词元必须从零起无孔地铺满原文。
+
+只有两端都落在训练词元边界上的命中才可入选，无法对齐的上报被丢弃。同一文档同一原文范围的重复上报只保留一次入选机会；若其概率声明冲突，整批计划被拒绝（`ProbabilityConflict`）。同一文档的入选范围不得重叠，各短语组必须达到整批配额；无法同时满足时报告 `PlanInfeasible`。上报顺序、重复记录、分站或切分不影响结果：同一批候选与同一种子产生相同掩码。
+
+每个命中的入选机会由调用方独立声明；`plan` 在这些独立机会下、对整批约束取条件分布并按种子抽样。每个训练槽的遮盖概率是该条件分布的边际概率，可由 `MaskPlan.slots` 逐槽读取；可遮盖的槽使用同批固定的逆概率权重，其期望贡献与遮盖前一致。始终无法被遮盖的槽权重为空，不参与遮盖损失。`MaskPlan.ranges()` 给出可直接应用的原文区间与训练下标区间。
+
+`reconcile(plan, applied)` 按加载端实际应用记录核对收货，用 `Reason` 区分 `missing`、`version`、`range`、`weight`、`duplicate`、`unplanned` 与 `unknown`。旧版本槽的回执被拒绝不会改变计划，随后到达的正确版本回执仍可被同一计划接受。
+
 ## Module map
 
 | Module | Responsibility |
@@ -49,11 +59,14 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/occurrences.py` | Store each physical token endpoint once in suffix-link Euler order. |
 | `suffixdelta/pattern.py` | Public patterns are nonempty sequences of corpus tokens. |
 | `suffixdelta/positions.py` | Convert physical endpoints to half-open source coordinates. |
+| `suffixdelta/receipts.py` | Reconcile loader application records against a plan and name every failure kind. |
 | `suffixdelta/repeats.py` | List one longest separator-free representative per repeated endpoint class. |
 | `suffixdelta/representatives.py` | Find clean representatives for states without scanning the full end-position sets. |
+| `suffixdelta/selection.py` | Select mask ranges under batch-wide quota constraints and score every training slot. |
 | `suffixdelta/state.py` | Mutable construction state and immutable published transitions. |
 | `suffixdelta/subsequence.py` | Separate contiguous search from ordered, noncontiguous corroboration. |
 | `suffixdelta/transition_report.py` | Summarize corpus construction overhead and literal-token transitions. |
+| `suffixdelta/training.py` | Retokenized training corpora with original spans, versions and boundary alignment. |
 | `suffixdelta/unique.py` | Track zero, exclusive-document or mixed ownership of each suffix class. |
 | `suffixdelta/verify.py` | Reference exact scans and structural invariants for small corpora. |
 | `suffixdelta/vocabulary.py` | Expose actual token support without leaking internal boundary sentinels. |

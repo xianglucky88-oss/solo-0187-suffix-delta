@@ -214,6 +214,18 @@
       ]
     },
     {
+      "id": "receipts",
+      "path": "suffixdelta/receipts.py",
+      "responsibility": "Reconcile loader application records against a plan and name every failure kind.",
+      "entries": [
+        "Applied",
+        "Rejection",
+        "Delivery",
+        "expected",
+        "reconcile"
+      ]
+    },
+    {
       "id": "repeats",
       "path": "suffixdelta/repeats.py",
       "responsibility": "List one longest separator-free representative per repeated endpoint class.",
@@ -228,6 +240,22 @@
       "responsibility": "Find clean representatives for states without scanning the full end-position sets.",
       "entries": [
         "representatives"
+      ]
+    },
+    {
+      "id": "selection",
+      "path": "suffixdelta/selection.py",
+      "responsibility": "Select mask ranges under batch-wide quota constraints and score every training slot.",
+      "entries": [
+        "PhraseGroup",
+        "Hit",
+        "PlannedSlot",
+        "MaskRange",
+        "MaskPlan",
+        "PlanInfeasible",
+        "ProbabilityConflict",
+        "PlanLimit",
+        "plan"
       ]
     },
     {
@@ -262,6 +290,15 @@
       "responsibility": "Summarize corpus construction overhead and literal-token transitions.",
       "entries": [
         "statistics"
+      ]
+    },
+    {
+      "id": "training",
+      "path": "suffixdelta/training.py",
+      "responsibility": "Retokenized training corpora with original spans, versions and boundary alignment.",
+      "entries": [
+        "TrainingDocument",
+        "TrainingCorpus"
       ]
     },
     {
@@ -436,6 +473,26 @@
         "positions",
         "documents"
       ]
+    },
+    {
+      "id": "masks",
+      "name": "按训练版本生成遮盖计划",
+      "entry": "plan",
+      "success": "遮盖计划仅含训练边界对齐的命中，配额与权重符合整批约束，旧版本回执被拒后正确版本仍生效",
+      "failure": "无法对齐的上报不得入选，概率声明冲突或配额不可行时明确拒绝",
+      "verification": "python3 -m suffixdelta.demo masks",
+      "steps": [
+        "按原文范围对齐训练词元边界",
+        "在整批约束条件下抽样遮盖",
+        "按加载端实际应用记录核对收货"
+      ],
+      "module_ids": [
+        "training",
+        "selection",
+        "receipts",
+        "positions",
+        "documents"
+      ]
     }
   ],
   "complexity": {
@@ -444,7 +501,8 @@
       "Index construction",
       "Query results",
       "Snapshots and cost",
-      "采样 FM 索引定位类别模式"
+      "采样 FM 索引定位类别模式",
+      "训练遮盖计划"
     ]
   }
 }
