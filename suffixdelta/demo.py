@@ -1,5 +1,6 @@
 """Show document-safe exact matching and contrast on synthetic token corpora."""
 import sys
+from fractions import Fraction
 from . import Document, build, count, positions, build_fm
 from .absent import first_absent
 from .cohorts import groups
@@ -18,6 +19,8 @@ from .transition_report import statistics
 from .verify import direct, valid
 from .vocabulary import frequencies
 from .positions import Position
+from .probability import evaluate
+from .windows import Window, merge_windows
 
 
 def run(name):
@@ -65,6 +68,27 @@ def run(name):
         assert compressed.positions(({'x', 'z'}, None)) == (Position('a', 0, 2), Position('b', 1, 3))
         assert compressed.count(({'x', 'z'}, None), documents=['b']) == 1
         print(compressed.positions((None, 'y')))
+    elif name == 'probability':
+        windows = [Window.complete('alto', ('x', 'y', 'x', 'y')),
+                   Window.complete('bass', ('x', 'y', 'z')),
+                   Window('coda', 0, 4, ('x', 'y')),
+                   Window('coda', 2, 4, ('x',)),
+                   Window('drum', 0, 3, ('x', 'y', 'z')),
+                   Window('drum', 1, 3, ('q', 'z'))]
+        merged = merge_windows(windows)
+        assert merged.complete == ('alto', 'bass')
+        assert merged.pending == ('coda',) and merged.rejected == ('drum',)
+        report = evaluate(merged, ('x', 'y', 'z'), '<unk>', 1, Fraction(1))
+        assert report.reference == ('alto', 'bass') and report.pending == ('coda',)
+        assert report.document('alto').reference == ('bass',)
+        assert report.document('alto').positions[0].probability == Fraction(2, 5)
+        assert report.document('alto').positions[0].lower == Fraction(3, 7)
+        assert report.document('alto').positions[0].upper == Fraction(4, 7)
+        assert report.changeable == 3 and report.position_count == 5
+        shuffled = list(reversed(windows)) + windows
+        assert evaluate(merge_windows(shuffled), ('x', 'y', 'z'), '<unk>', 1,
+                        Fraction(1)).as_dict() == report.as_dict()
+        print(report.perplexity, report.reference, report.pending, report.rejected)
     else:
         raise ValueError(name)
 

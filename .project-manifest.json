@@ -214,6 +214,18 @@
       ]
     },
     {
+      "id": "probability",
+      "path": "suffixdelta/probability.py",
+      "responsibility": "Exact leave-one-out conditional probabilities and completion intervals over merged windows.",
+      "entries": [
+        "evaluate",
+        "PositionResult",
+        "DocumentResult",
+        "Evaluation",
+        "completion_frontier"
+      ]
+    },
+    {
       "id": "repeats",
       "path": "suffixdelta/repeats.py",
       "responsibility": "List one longest separator-free representative per repeated endpoint class.",
@@ -296,6 +308,18 @@
       "entries": [
         "BitRank",
         "Wavelet"
+      ]
+    },
+    {
+      "id": "windows",
+      "path": "suffixdelta/windows.py",
+      "responsibility": "Merge redundant windows by document key, source offset and declared full length.",
+      "entries": [
+        "Window",
+        "WindowSet",
+        "WindowCorpus",
+        "DocumentWindows",
+        "merge_windows"
       ]
     }
   ],
@@ -436,6 +460,25 @@
         "positions",
         "documents"
       ]
+    },
+    {
+      "id": "probability",
+      "name": "按窗口接收并核对留一文档概率",
+      "entry": "evaluate",
+      "success": "当前概率、补齐区间与困惑度在换站、乱序及重复重送后保持一致",
+      "failure": "冲突窗口既不入参考也不参与补全，无有效位置时保持空结果",
+      "verification": "python3 -m suffixdelta.demo probability",
+      "steps": [
+        "按文档键、原文位置和声明全长合并冗余窗口",
+        "用其余完整文档训练条件分布并交付精确概率",
+        "对待定文档的补全求精确最小和最大概率"
+      ],
+      "module_ids": [
+        "windows",
+        "probability",
+        "documents",
+        "demo"
+      ]
     }
   ],
   "complexity": {
@@ -444,7 +487,8 @@
       "Index construction",
       "Query results",
       "Snapshots and cost",
-      "采样 FM 索引定位类别模式"
+      "采样 FM 索引定位类别模式",
+      "窗口接收与留一概率"
     ]
   }
 }
