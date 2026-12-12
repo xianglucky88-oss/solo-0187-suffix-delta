@@ -22,6 +22,16 @@ Version comparison compares positions between two complete indexes. The build li
 
 `build_fm(documents, sample_rate=16)` builds a second immutable index. `FMIndex.count` and `FMIndex.positions` accept a sequence of literal tokens, finite token classes, and `None` (one ordinary token). Reserved separator and sentinel symbols prevent cross-document hits. Document-specific counts use sorted suffix-row postings and avoid locating each hit. Position queries recover original offsets using sampled suffix coordinates. `max_steps` bounds backward interval-extension operations; postings still use linear space in corpus size.
 
+## 分来源覆盖差分与对照批
+
+A candidate fragment of a fixed length covers a document when it occurs anywhere in that document as one complete token run. Every document counts at most once per candidate, and windowing or overlap never changes the original positions or the per-document coverage. Only strata that contain documents on both sides take part, where a stratum is the pair of provenance cohort and original token length. The signed difference is the weighted mean of per-stratum coverage rates with each stratum weighted by its two document totals, taken as first minus second.
+
+`compare_fragments(index, first, second, length)` reports every candidate of that length, the full set of fragments tying at the largest absolute difference, and the exact probability that the largest absolute difference over all candidates would reach the observed value when the two group sizes are fixed inside every stratum and all regroupings are equally likely. The enumeration uses exact rational arithmetic and refuses work beyond `max_assignments`. `prepare` attaches the caller's significance threshold; `admit` builds a slot plan only when the threshold admits the batch.
+
+Slot plans bind `(stratum, name)` identities shared by both sides. Each stratum and side has one sampling pool: every hit document is an equally weighted member and every legal next-token position inside such a document is equally weighted within it. Quantiles are exact rationals in `[0, 1)`; ordering follows document key, then original position, and a quantile on a boundary selects the later segment. Distinct slots may name the same position and are tracked by identity. A positive slot count on a side with no legal position reports the stratum and side and withholds the whole batch; strata with zero slots need no sampling. Serialized plans replay identically after relocation, so verdicts, paired positions, contexts, targets and complete-pair loss differences are unchanged.
+
+`collect(plan, first_entries, second_entries)` waits while either side has not reported, excludes misaligned or unknown reports from pairing, separates identical resends from conflicts, and averages `first - second` over complete pairs only; with none it returns an empty result.
+
 ## Module map
 
 | Module | Responsibility |
@@ -33,6 +43,7 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/common.py` | Return the longest contiguous match with stable query-side ties. |
 | `suffixdelta/complexity.py` | Count distinct real substrings by equivalent endpoint classes. |
 | `suffixdelta/contrast.py` | Use possible start positions as a cohort-size-adjusted denominator. |
+| `suffixdelta/control.py` | Gate a control batch on the caller's significance threshold and build its slot plan. |
 | `suffixdelta/coverage.py` | Union matched positions with overlap and touching endpoints handled once. |
 | `suffixdelta/delta.py` | Compare a fixed pattern against two independently frozen corpus versions. |
 | `suffixdelta/discriminator.py` | Search the shortest source substring absent from every other document. |
@@ -52,6 +63,8 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/repeats.py` | List one longest separator-free representative per repeated endpoint class. |
 | `suffixdelta/representatives.py` | Find clean representatives for states without scanning the full end-position sets. |
 | `suffixdelta/state.py` | Mutable construction state and immutable published transitions. |
+| `suffixdelta/slots.py` | Freeze paired next-token slots and reconcile independently reported losses. |
+| `suffixdelta/strata.py` | Compare full-document fragment coverage by stratum with an exact regrouping probability. |
 | `suffixdelta/subsequence.py` | Separate contiguous search from ordered, noncontiguous corroboration. |
 | `suffixdelta/transition_report.py` | Summarize corpus construction overhead and literal-token transitions. |
 | `suffixdelta/unique.py` | Track zero, exclusive-document or mixed ownership of each suffix class. |

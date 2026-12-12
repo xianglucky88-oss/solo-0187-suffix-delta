@@ -62,6 +62,17 @@
       ]
     },
     {
+      "id": "control",
+      "path": "suffixdelta/control.py",
+      "responsibility": "Gate a control batch on the caller's significance threshold and build its slot plan.",
+      "entries": [
+        "ControlBatch",
+        "prepare",
+        "dispatch",
+        "admit"
+      ]
+    },
+    {
       "id": "coverage",
       "path": "suffixdelta/coverage.py",
       "responsibility": "Union matched positions with overlap and touching endpoints handled once.",
@@ -231,12 +242,39 @@
       ]
     },
     {
+      "id": "slots",
+      "path": "suffixdelta/slots.py",
+      "responsibility": "Freeze paired next-token slots and reconcile independently reported losses.",
+      "entries": [
+        "BatchWithheld",
+        "Slot",
+        "Selection",
+        "SlotPlan",
+        "plan_slots",
+        "Consumed",
+        "Reconciliation",
+        "collect"
+      ]
+    },
+    {
       "id": "state",
       "path": "suffixdelta/state.py",
       "responsibility": "Mutable construction state and immutable published transitions.",
       "entries": [
         "WorkingState",
         "State"
+      ]
+    },
+    {
+      "id": "strata",
+      "path": "suffixdelta/strata.py",
+      "responsibility": "Compare full-document fragment coverage by stratum with an exact regrouping probability.",
+      "entries": [
+        "StratumCoverage",
+        "CoverageDifference",
+        "CoverageTest",
+        "PermutationLimit",
+        "compare_fragments"
       ]
     },
     {
@@ -436,6 +474,27 @@
         "positions",
         "documents"
       ]
+    },
+    {
+      "id": "control",
+      "name": "按分层覆盖差分发放对照批",
+      "entry": "compare_fragments",
+      "success": "加权覆盖差分、完整并列片段与精确重分组概率可复算，配对槽损失差一致",
+      "failure": "任一侧缺少合法下一词元位置时报告层与侧且整批不发",
+      "verification": "python3 -m suffixdelta.demo control",
+      "steps": [
+        "按完整原文判定候选片段覆盖",
+        "按层加权比较两侧文档覆盖率并枚举重分组概率",
+        "按分位槽抽样并核对两侧上报的原位与损失"
+      ],
+      "module_ids": [
+        "strata",
+        "control",
+        "slots",
+        "coverage",
+        "positions",
+        "documents"
+      ]
     }
   ],
   "complexity": {
@@ -444,7 +503,8 @@
       "Index construction",
       "Query results",
       "Snapshots and cost",
-      "采样 FM 索引定位类别模式"
+      "采样 FM 索引定位类别模式",
+      "分来源覆盖差分与对照批"
     ]
   }
 }

@@ -1,11 +1,13 @@
 """Show document-safe exact matching and contrast on synthetic token corpora."""
 import sys
+from fractions import Fraction
 from . import Document, build, count, positions, build_fm
 from .absent import first_absent
 from .cohorts import groups
 from .common import longest_common
 from .complexity import histogram
 from .contrast import compare
+from .control import admit, prepare
 from .coverage import cover
 from .delta import delta
 from .discriminator import shortest_unique
@@ -13,6 +15,7 @@ from .extensions import contexts
 from .ngrams import ngrams
 from .nonoverlap import nonoverlap
 from .repeats import repeats
+from .slots import Consumed, Slot, collect
 from .subsequence import corroborate
 from .transition_report import statistics
 from .verify import direct, valid
@@ -65,6 +68,31 @@ def run(name):
         assert compressed.positions(({'x', 'z'}, None)) == (Position('a', 0, 2), Position('b', 1, 3))
         assert compressed.count(({'x', 'z'}, None), documents=['b']) == 1
         print(compressed.positions((None, 'y')))
+    elif name == 'control':
+        # One provenance, one original length: both groups draw from the same
+        # stratum, so the two sides stay comparable.
+        corpus = (Document('t1', ('x', 'y', 'a', 'b'), 'en'),
+                  Document('t2', ('x', 'y', 'c', 'd'), 'en'),
+                  Document('t3', ('x', 'y', 'e', 'f'), 'en'),
+                  Document('h1', ('x', 'y', 'g', 'h'), 'en'),
+                  Document('h2', ('m', 'n', 'o', 'p'), 'en'),
+                  Document('h3', ('q', 'r', 's', 't'), 'en'))
+        trained = build(corpus)
+        left = ('t1', 't2', 't3')
+        right = ('h1', 'h2', 'h3')
+        batch = prepare(trained, left, right, 2, alpha=Fraction(1, 2))
+        assert batch.test.best and batch.test.best[0].tokens == ('x', 'y')
+        chosen = batch.test.best[0].tokens
+        slots = (Slot(('en', 4), 'head', Fraction(0), 1),)
+        sent = admit(trained, batch, chosen, slots)
+        assert sent.admitted
+        payload = sent.plan.send()
+        assert payload[0][0] == Position('t1', 2, 3) and payload[1][0] == Position('h1', 2, 3)
+        report = collect(sent.plan,
+                         [Consumed('head', ('en', 4), 't1', 2, Fraction(1, 4))],
+                         [Consumed('head', ('en', 4), 'h1', 2, Fraction(1, 2))])
+        assert report.difference == Fraction(-1, 4)
+        print(batch.test.p_value, payload, report.difference)
     else:
         raise ValueError(name)
 
