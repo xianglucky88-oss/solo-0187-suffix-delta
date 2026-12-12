@@ -22,6 +22,10 @@ Version comparison compares positions between two complete indexes. The build li
 
 `build_fm(documents, sample_rate=16)` builds a second immutable index. `FMIndex.count` and `FMIndex.positions` accept a sequence of literal tokens, finite token classes, and `None` (one ordinary token). Reserved separator and sentinel symbols prevent cross-document hits. Document-specific counts use sorted suffix-row postings and avoid locating each hit. Position queries recover original offsets using sampled suffix coordinates. `max_steps` bounds backward interval-extension operations; postings still use linear space in corpus size.
 
+## 固定评测集的训练去重
+
+Windowed site batches reassemble each original by document key and position before any lookup, so shared runs crossing window splits are found and overlapping window copies never double a position. Shared contiguous runs that reach the declared minimum length are deducted on-site; positions no window covers stay pending and contradictory windows refuse delivery. Next-token samples keep only positions whose full context window survives, so tokens on opposite sides of a removed gap never form one context. Evaluation documents stay unchanged: covered original positions are delivered once per evaluation key with the original token total as the coverage denominator. Windowing, overlap and site assignment do not change the delivered samples, the valid sample count or the exact weighted average loss, which all match a centrally prepared batch; with no valid sample the loss is null. Full originals never leave their site.
+
 ## Module map
 
 | Module | Responsibility |
@@ -61,3 +65,11 @@ Version comparison compares positions between two complete indexes. The build li
 | `suffixdelta/wavelet.py` | Packed wavelet matrix for rank and access over the Burrows–Wheeler column. |
 | `suffixdelta/fm_intervals.py` | Resolve token classes through unions of half-open suffix-row intervals. |
 | `suffixdelta/fm_corpus.py` | A sampled FM index with exact token-class queries and document restrictions. |
+| `suffixdelta/windows.py` | Positioned training windows declare the original key, offset and total length. |
+| `suffixdelta/originals.py` | Reassemble originals from windows; gaps stay pending, contradictions refuse. |
+| `suffixdelta/evalset.py` | The fixed evaluation set shared unchanged with every site. |
+| `suffixdelta/cleaned.py` | Deduct shared runs reaching the minimum length and derive position samples. |
+| `suffixdelta/eval_coverage.py` | Covered evaluation positions reported once per document key. |
+| `suffixdelta/sites.py` | Sites reassemble and scrub their own windows; originals stay on-site. |
+| `suffixdelta/evaluate.py` | Fold the per-slot loss over canonical samples with positive rational weights. |
+| `suffixdelta/delivery.py` | Merge per-site artifacts and the central reference batch into one delivery. |

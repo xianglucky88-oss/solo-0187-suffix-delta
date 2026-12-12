@@ -297,6 +297,83 @@
         "BitRank",
         "Wavelet"
       ]
+    },
+    {
+      "id": "windows",
+      "path": "suffixdelta/windows.py",
+      "responsibility": "Positioned training windows declare the original key, offset and total length.",
+      "entries": [
+        "ContradictionError",
+        "Window"
+      ]
+    },
+    {
+      "id": "originals",
+      "path": "suffixdelta/originals.py",
+      "responsibility": "Reassemble originals from windows; gaps stay pending, contradictions refuse.",
+      "entries": [
+        "Original",
+        "reassemble"
+      ]
+    },
+    {
+      "id": "evalset",
+      "path": "suffixdelta/evalset.py",
+      "responsibility": "The fixed evaluation set shared unchanged with every site.",
+      "entries": [
+        "EvalSet",
+        "eval_set"
+      ]
+    },
+    {
+      "id": "cleaned",
+      "path": "suffixdelta/cleaned.py",
+      "responsibility": "Deduct shared runs reaching the minimum length and derive position samples.",
+      "entries": [
+        "Cleaned",
+        "Sample",
+        "Segment",
+        "clean",
+        "sample_positions"
+      ]
+    },
+    {
+      "id": "eval_coverage",
+      "path": "suffixdelta/eval_coverage.py",
+      "responsibility": "Covered evaluation positions reported once per document key.",
+      "entries": [
+        "Coverage",
+        "covered_positions"
+      ]
+    },
+    {
+      "id": "sites",
+      "path": "suffixdelta/sites.py",
+      "responsibility": "Sites reassemble and scrub their own windows; originals stay on-site.",
+      "entries": [
+        "Site",
+        "SiteResult",
+        "process_site"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "path": "suffixdelta/evaluate.py",
+      "responsibility": "Fold the per-slot loss over canonical samples with positive rational weights.",
+      "entries": [
+        "Evaluation",
+        "evaluate"
+      ]
+    },
+    {
+      "id": "delivery",
+      "path": "suffixdelta/delivery.py",
+      "responsibility": "Merge per-site artifacts and the central reference batch into one delivery.",
+      "entries": [
+        "Delivery",
+        "central",
+        "deliver"
+      ]
     }
   ],
   "workflows": [
@@ -436,6 +513,29 @@
         "positions",
         "documents"
       ]
+    },
+    {
+      "id": "dedup",
+      "name": "分站窗口重装原文并扣除共有片段",
+      "entry": "deliver",
+      "success": "分站去重后的训练样本、评测覆盖和加权损失与集中批一致",
+      "failure": "缺片位置保持待定，矛盾窗口拒绝交付",
+      "verification": "python3 -m suffixdelta.demo dedup",
+      "steps": [
+        "按原文键和位置重装各站窗口为原文",
+        "扣除达到最短长度的共有片段并生成位置样本",
+        "合并各站评测覆盖并按原位权重折叠逐槽损失"
+      ],
+      "module_ids": [
+        "windows",
+        "originals",
+        "evalset",
+        "cleaned",
+        "eval_coverage",
+        "sites",
+        "evaluate",
+        "delivery"
+      ]
     }
   ],
   "complexity": {
@@ -444,7 +544,8 @@
       "Index construction",
       "Query results",
       "Snapshots and cost",
-      "采样 FM 索引定位类别模式"
+      "采样 FM 索引定位类别模式",
+      "固定评测集的训练去重"
     ]
   }
 }
